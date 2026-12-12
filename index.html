@@ -330,6 +330,7 @@ footer {
 .wa-note { font-size: 12px; color: var(--muted); margin-top: 12px; }
 .wa-ok { text-align: center; font-size: 44px; margin: 8px 0; }
 .wa-connect-btn.connected { background: #087f5b; }
+.wa-connect-btn.paused { background: #b7791f; }
 </style>
 </head>
 <body>
@@ -1135,20 +1136,26 @@ footer {
         if (waPoll) { clearInterval(waPoll); waPoll = null; }
     }
 
-    function waSetButton(connected) {
+    function waSetButton(connected, paused) {
         var btn = document.getElementById("whatsapp-connect-btn");
         if (!btn) return;
         var svg = btn.querySelector("svg");
         var svgHtml = svg ? svg.outerHTML : "";
-        btn.innerHTML = svgHtml + (connected ? " WhatsApp connected \u2713" : " Connect WhatsApp");
-        if (connected) btn.classList.add("connected"); else btn.classList.remove("connected");
+        var label = " Connect WhatsApp";
+        if (connected && paused) label = " Auto-replies paused";
+        else if (connected) label = " WhatsApp connected \u2713";
+        btn.innerHTML = svgHtml + label;
+        btn.classList.remove("connected");
+        btn.classList.remove("paused");
+        if (connected && paused) btn.classList.add("paused");
+        else if (connected) btn.classList.add("connected");
     }
 
     async function waRefreshButton() {
         if (!currentUser) return;
         try {
             var st = await waApi("/status");
-            waSetButton(st.status === "connected");
+            waSetButton(st.status === "connected", st.paused);
         } catch (e) { /* server offline: leave the button as it is */ }
     }
     setInterval(waRefreshButton, 8000);
@@ -1163,13 +1170,19 @@ footer {
         );
     }
 
-    function waShowConnected() {
+    function waShowConnected(paused) {
         waStopPolling();
-        waSetButton(true);
+        waSetButton(true, paused);
         waBody(
-            '<div class="wa-ok">\u2705</div>' +
-            '<p style="text-align:center"><strong>WhatsApp is connected.</strong></p>' +
-            '<p class="small" style="text-align:center">OrderMate will now reply to customers who ask about your products.</p>' +
+            '<div class="wa-ok">' + (paused ? '\u23F8\uFE0F' : '\u2705') + '</div>' +
+            '<p style="text-align:center"><strong>' + (paused ? 'Auto-replies are paused' : 'WhatsApp is connected') + '</strong></p>' +
+            '<p class="small" style="text-align:center">' +
+            (paused
+                ? 'OrderMate is not replying to anyone right now. You can chat with customers yourself.'
+                : 'OrderMate replies to customers who ask about your products.') + '</p>' +
+            '<button type="button" class="primary" data-wa="' + (paused ? 'resume' : 'pause') + '">' +
+            (paused ? 'Resume auto-replies' : 'Pause auto-replies') + '</button>' +
+            '<p class="wa-note">If you reply to a customer yourself, OrderMate stays quiet in that chat for 30 minutes so it never talks over you.</p>' +
             '<button type="button" class="secondary" style="width:100%" data-wa="disconnect">Disconnect WhatsApp</button>'
         );
     }
@@ -1183,7 +1196,7 @@ footer {
     }
 
     function waRender(st) {
-        if (st.status === "connected") { waShowConnected(); return; }
+        if (st.status === "connected") { waShowConnected(st.paused); return; }
         if (waMode === "qr" && st.qr) {
             waBody(
                 '<p class="small">Scan this with the phone that has your business WhatsApp.</p>' +
@@ -1256,8 +1269,16 @@ footer {
         }
         else if (action === "back") {
             waStopPolling();
-            try { var st = await waApi("/status"); if (st.status === "connected") { waShowConnected(); return; } } catch (e) {}
+            try { var st = await waApi("/status"); if (st.status === "connected") { waShowConnected(st.paused); return; } } catch (e) {}
             waShowChoice();
+        }
+        else if (action === "pause" || action === "resume") {
+            try {
+                var r = await waApi("/pause", "POST", { paused: action === "pause" });
+                waShowConnected(r.paused);
+            } catch (e) {
+                alert("Could not change the setting. Please try again.");
+            }
         }
         else if (action === "disconnect") {
             if (!confirm("Disconnect WhatsApp? OrderMate will stop replying.")) return;
@@ -1276,7 +1297,7 @@ footer {
         waBody('<p class="small">Checking your connection\u2026</p>');
         try {
             var st = await waApi("/status");
-            if (st.status === "connected") waShowConnected();
+            if (st.status === "connected") waShowConnected(st.paused);
             else if (st.status === "connecting" && !st.qr && !st.pairingCode) {
                 waBody('<p class="small">Reconnecting your WhatsApp\u2026</p>');
                 waStartPolling();
