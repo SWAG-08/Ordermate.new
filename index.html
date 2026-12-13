@@ -755,6 +755,14 @@ footer {
     });
 
     // ---- Render products ----
+    // Warns when a product is about to run out (5 or fewer)
+    function stockNote(n) {
+        n = Number(n);
+        if (n <= 0) return " · \u274C Out of stock";
+        if (n <= 5) return " · \u26A0\uFE0F Low stock";
+        return "";
+    }
+
     function renderProducts() {
         var list = document.getElementById("productList");
         if (!list) return;
@@ -770,8 +778,8 @@ footer {
                 var item = document.createElement("div");
                 item.className = "item";
                 item.innerHTML =
-                    "<strong>" + product.name + "</strong>" +
-                    "<div class='small'>" + money(product.price) + " · Stock: " + product.stock + "</div>";
+                    "<strong>" + waEsc(product.name) + "</strong>" +
+                    "<div class='small'>" + money(product.price) + " · Stock: " + product.stock + stockNote(product.stock) + "</div>";
 
                 var removeBtn = document.createElement("button");
                 removeBtn.type = "button";
