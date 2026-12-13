@@ -331,6 +331,20 @@ footer {
 .wa-ok { text-align: center; font-size: 44px; margin: 8px 0; }
 .wa-connect-btn.connected { background: #087f5b; }
 .wa-connect-btn.paused { background: #b7791f; }
+.wa-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+.wa-pause-btn {
+    display: none;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    align-items: center;
+    white-space: nowrap;
+}
 </style>
 </head>
 <body>
@@ -389,12 +403,16 @@ footer {
             </div>
 
             <!-- WhatsApp Connect Button (top right) -->
+            <div class="wa-actions">
             <button id="whatsapp-connect-btn" type="button" class="wa-connect-btn" onclick="launchWhatsAppSignup()">
                 <svg viewBox="0 0 24 24" fill="white">
                     <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
                 </svg>
                 Connect WhatsApp
             </button>
+            <button id="wa-pause-btn" type="button" class="wa-pause-btn" onclick="waTogglePause()">Pause replies</button>
+            <button id="wa-pay-btn" type="button" class="wa-pause-btn" style="display:inline-flex" onclick="waOpenPayment()">🏦 Payment details</button>
+            </div>
         </div>
 
         <section class="stats">
@@ -815,8 +833,12 @@ footer {
             var item = document.createElement("div");
             item.className = "item";
             item.innerHTML =
-                "<strong>" + (order.customer_name || "Customer") + "</strong>" +
-                "<div class='small'>" + (order.quantity || 1) + " × " + (order.product_name || "Item") + "</div>" +
+                "<strong>" + waEsc(order.customer_name || "Customer") + "</strong>" +
+                "<div class='small'>" + (order.quantity || 1) + " × " + waEsc(order.product_name || "Item") + "</div>" +
+                (order.source === "WhatsApp"
+                    ? "<div class='small'>\uD83D\uDCF2 Ordered on WhatsApp" + (order.customer_phone ? " · " + waEsc(order.customer_phone) : "") + "</div>"
+                    : "") +
+                (order.notes ? "<div class='small'>" + waEsc(order.notes).replace(/\n/g, " · ") + "</div>" : "") +
                 "<div>Total: " + money(order.total_amount) + " · Paid: " + money(order.amount_paid) + "</div>";
 
             var badge = document.createElement("span");
@@ -824,6 +846,28 @@ footer {
             badge.textContent = order.status ||
                 (order.amount_paid >= order.total_amount ? "Fully Paid" : "Unpaid Balance");
             item.appendChild(badge);
+
+            if (Number(order.amount_paid || 0) < Number(order.total_amount || 0)) {
+                var paidBtn = document.createElement("button");
+                paidBtn.type = "button";
+                paidBtn.className = "primary";
+                paidBtn.style.display = "block";
+                paidBtn.textContent = "Mark as paid";
+                paidBtn.onclick = async function () {
+                    try {
+                        var upd = await client.from("orders")
+                            .update({ amount_paid: order.total_amount, status: "Paid" })
+                            .eq("id", order.id);
+                        if (upd.error) throw upd.error;
+                        order.amount_paid = order.total_amount;
+                        order.status = "Paid";
+                        renderOrders();
+                    } catch (e) {
+                        showError("Could not update order: " + e.message);
+                    }
+                };
+                item.appendChild(paidBtn);
+            }
 
             var deleteBtn = document.createElement("button");
             deleteBtn.type = "button";
@@ -1104,6 +1148,7 @@ footer {
     var WA_SERVER_URL = "https://ordermate-server-production.up.railway.app";
 
     var waPoll = null;
+    var waPausedState = false;
     var waMode = null;
 
     function waEsc(s) {
@@ -1145,6 +1190,12 @@ footer {
         if (connected && paused) label = " Auto-replies paused";
         else if (connected) label = " WhatsApp connected \u2713";
         btn.innerHTML = svgHtml + label;
+        waPausedState = !!paused;
+        var pill = document.getElementById("wa-pause-btn");
+        if (pill) {
+            pill.style.display = connected ? "inline-flex" : "none";
+            pill.textContent = paused ? "\u25B6 Resume replies" : "\u23F8 Pause replies";
+        }
         btn.classList.remove("connected");
         btn.classList.remove("paused");
         if (connected && paused) btn.classList.add("paused");
@@ -1160,12 +1211,74 @@ footer {
     }
     setInterval(waRefreshButton, 8000);
 
+    async function syncOrders() {
+        if (!currentUser || !client) return;
+        try {
+            var oRes = await client.from("orders").select("*").eq("user_id", currentUser.id);
+            if (oRes.error) return;
+            var fresh = oRes.data || [];
+            var changed = fresh.length !== orders.length || fresh.some(function (o) {
+                var old = orders.find(function (x) { return String(x.id) === String(o.id); });
+                return !old || old.amount_paid !== o.amount_paid || old.status !== o.status;
+            });
+            if (!changed) return;
+            orders = fresh;
+            var pRes = await client.from("products").select("*").eq("user_id", currentUser.id);
+            if (!pRes.error) { products = pRes.data || []; renderProducts(); }
+            renderOrders();
+        } catch (e) { /* try again next time */ }
+    }
+    setInterval(syncOrders, 15000);
+
+    window.waOpenPayment = function () {
+        if (!currentUser || !currentUser.id) { alert("Please log in to OrderMate first!"); return; }
+        document.getElementById("waModal").style.display = "flex";
+        waShowPayment();
+    };
+
+    window.waTogglePause = async function () {
+        try {
+            var r = await waApi("/pause", "POST", { paused: !waPausedState });
+            waSetButton(true, r.paused);
+        } catch (e) {
+            alert("Could not change the setting. Please try again.");
+        }
+    };
+
+    async function waGoHome() {
+        waStopPolling();
+        try {
+            var st = await waApi("/status");
+            if (st.status === "connected") { waShowConnected(st.paused); return; }
+        } catch (e) {}
+        waShowChoice();
+    }
+
+    async function waShowPayment() {
+        waBody('<p class="small">Loading\u2026</p>');
+        var d = { bank_name: "", account_number: "", account_name: "" };
+        try { d = await waApi("/payment"); }
+        catch (e) { waShowError("Could not reach the OrderMate server. (" + e.message + ")"); return; }
+        waBody(
+            '<p class="small">After a customer asks about a product, OrderMate sends these details so they can pay you.</p>' +
+            '<label for="payBank">Bank name</label>' +
+            '<input id="payBank" type="text" placeholder="e.g. GTBank" value="' + waEsc(d.bank_name) + '">' +
+            '<label for="payNum">Account number</label>' +
+            '<input id="payNum" type="tel" inputmode="numeric" placeholder="0123456789" value="' + waEsc(d.account_number) + '">' +
+            '<label for="payName">Account name</label>' +
+            '<input id="payName" type="text" placeholder="Name on the account" value="' + waEsc(d.account_name) + '">' +
+            '<button type="button" class="primary" data-wa="savepay">Save payment details</button>' +
+            '<button type="button" class="secondary" style="width:100%" data-wa="back">Back</button>'
+        );
+    }
+
     function waShowChoice() {
         waMode = null;
         waBody(
             '<p class="small">Link the WhatsApp number your customers message. You can keep using WhatsApp on your phone as normal.</p>' +
             '<button type="button" class="primary" data-wa="qr">Scan a QR code</button>' +
             '<button type="button" class="secondary" style="width:100%" data-wa="pair">I only have one phone: use a code</button>' +
+            '<button type="button" class="secondary" style="width:100%" data-wa="payment">\uD83C\uDFE6 Payment details</button>' +
             '<p class="wa-note">OrderMate replies only to messages that ask about buying, like price, availability or orders.</p>'
         );
     }
@@ -1182,6 +1295,7 @@ footer {
                 : 'OrderMate replies to customers who ask about your products.') + '</p>' +
             '<button type="button" class="primary" data-wa="' + (paused ? 'resume' : 'pause') + '">' +
             (paused ? 'Resume auto-replies' : 'Pause auto-replies') + '</button>' +
+            '<button type="button" class="secondary" style="width:100%" data-wa="payment">\uD83C\uDFE6 Payment details</button>' +
             '<p class="wa-note">If you reply to a customer yourself, OrderMate stays quiet in that chat for 30 minutes so it never talks over you.</p>' +
             '<button type="button" class="secondary" style="width:100%" data-wa="disconnect">Disconnect WhatsApp</button>'
         );
@@ -1271,6 +1385,20 @@ footer {
             waStopPolling();
             try { var st = await waApi("/status"); if (st.status === "connected") { waShowConnected(st.paused); return; } } catch (e) {}
             waShowChoice();
+        }
+        else if (action === "payment") waShowPayment();
+        else if (action === "savepay") {
+            var bank = (document.getElementById("payBank").value || "").trim();
+            var num = (document.getElementById("payNum").value || "").trim();
+            var nm = (document.getElementById("payName").value || "").trim();
+            if (!bank || !num || !nm) { alert("Please fill in all three fields."); return; }
+            try {
+                await waApi("/payment", "POST", { bank_name: bank, account_number: num, account_name: nm });
+                alert("Payment details saved \u2713");
+                waGoHome();
+            } catch (e) {
+                alert("Could not save. Please try again.");
+            }
         }
         else if (action === "pause" || action === "resume") {
             try {
