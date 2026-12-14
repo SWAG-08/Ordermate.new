@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrderMate</title>
+<meta name="claude:search" content="OrderMate is a small business dashboard where sellers log in, manage products and orders, and connect their WhatsApp number so customer price questions get automatic replies. It has a green WhatsApp connect button that opens a QR code or pairing code popup. Similar to a simple shop manager or order tracker.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+<style>
+* { box-sizing: border-box; }
+:root {
+    --bg: #f4f7f5;
+    --green: #087f5b;
+    --green-soft: #6ee7b7;
+    --dark: #16352b;
+    --muted: #718078;
+    --border: #e3eae5;
+    --card: #ffffff;
+    --input-bg: #ffffff;
+    --input-border: #d6e0d9;
+    --secondary-bg: #e8f5ee;
+    --success-bg: #e6f5e9;
+    --success-border: #b7e4c7;
+    --error-bg: #ffe5e5;
+    --error-border: #f5c2c2;
+    --error-text: #8b1a1a;
+    --header-bg: #16352b;
+    --header-text: #ffffff;
+    --text: #16352b;
+}
+html.dark {
+    --bg: #0f1a16;
+    --green: #10b981;
+    --green-soft: #6ee7b7;
+    --dark: #e8f5ee;
+    --muted: #8a9a94;
+    --border: #1e3a32;
+    --card: #16352b;
+    --input-bg: #1a3d33;
+    --input-border: #2a5246;
+    --secondary-bg: #1e4a3c;
+    --success-bg: #0d3328;
+    --success-border: #166534;
+    --error-bg: #3f1f1f;
+    --error-border: #7f2d2d;
+    --error-text: #fca5a5;
+    --header-bg: #0a1612;
+    --header-text: #e8f5ee;
+    --text: #e8f5ee;
+}
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: background 0.2s ease, color 0.2s ease;
+}
+header {
+    background: var(--header-bg);
+    color: var(--header-text);
+    padding: 22px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.brand { font-size: 25px; font-weight: bold; }
+.brand span { color: var(--green-soft); }
+.theme-toggle {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.25);
+    color: var(--header-text);
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.theme-toggle:hover {
+    background: rgba(255,255,255,0.08);
+}
+main {
+    max-width: 900px;
+    margin: auto;
+    padding: 18px;
+}
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.card {
+    background: var(--card);
+    padding: 17px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    margin-bottom: 15px;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+.stat-label { color: var(--muted); font-size: 12px; }
+.stat-value {
+    font-size: 24px;
+    font-weight: bold;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+    color: var(--text);
+}
+.tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 20px 0 12px;
+}
+.tabs button {
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+}
+.tabs button.active {
+    background: var(--green);
+    color: white;
+    border-color: var(--green);
+}
+.panel { display: none; }
+.panel.active { display: block; }
+label {
+    display: block;
+    margin: 12px 0 6px;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--text);
+}
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    background: var(--input-bg);
+    font-size: 16px;
+    font-family: inherit;
+    color: var(--text);
+    resize: vertical;
+}
+.photo-lock {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.thumb { position: relative; width: 64px; height: 64px; }
+.thumb img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+.thumb button { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; border: none; background: #c0392b; color: #fff; font-size: 14px; line-height: 22px; padding: 0; cursor: pointer; }
+.edit-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    background: var(--input-bg);
+    font-size: 16px;
+    color: var(--text);
+}
+.primary {
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+}
+.primary:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+.secondary {
+    background: var(--secondary-bg);
+    color: var(--green);
+    border: none;
+    border-radius: 7px;
+    padding: 9px 12px;
+    margin-top: 8px;
+    cursor: pointer;
+}
+.item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+.small {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+.badge {
+    display: inline-block;
+    background: var(--secondary-bg);
+    color: var(--green);
+    border-radius: 20px;
+    padding: 5px 9px;
+    font-size: 11px;
+    margin-top: 7px;
+}
+.empty {
+    color: var(--muted);
+    font-size: 14px;
+    padding: 16px 0;
+}
+.success-msg {
+    background: var(--success-bg);
+    color: var(--green);
+    border: 1px solid var(--success-border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 12px;
+    font-size: 13px;
+    display: none;
+}
+.error-box {
+    background: var(--error-bg);
+    color: var(--error-text);
+    border: 1px solid var(--error-border);
+    border-radius: 9px;
+    padding: 12px;
+    font-size: 13px;
+    margin-bottom: 15px;
+    display: none;
+}
+#authScreen {
+    max-width: 400px;
+    margin: 40px auto;
+}
+.auth-switch {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+    color: var(--muted);
+}
+.auth-switch button {
+    background: none;
+    border: none;
+    color: var(--green);
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+}
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 25px;
+    font-size: 12px;
+}
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+.dashboard-header h2 {
+    margin: 0;
+}
+.wa-connect-btn {
+    background: #25D366;
+    color: white;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.wa-connect-btn:active {
+    opacity: 0.9;
+}
+.wa-connect-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.wa-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+}
+.wa-modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+}
+.wa-modal-card h3 { margin: 0 0 6px; }
+.wa-close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: none;
+    border: none;
+    font-size: 26px;
+    line-height: 1;
+    color: var(--muted);
+    cursor: pointer;
+}
+.wa-qr {
+    display: block;
+    width: 100%;
+    max-width: 260px;
+    margin: 14px auto;
+    background: #fff;
+    padding: 8px;
+    border-radius: 10px;
+}
+.wa-code {
+    font-family: monospace;
+    font-size: 30px;
+    letter-spacing: 4px;
+    text-align: center;
+    margin: 16px 0;
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--secondary-bg);
+    color: var(--green);
+    font-weight: bold;
+}
+.wa-steps { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+.wa-note { font-size: 12px; color: var(--muted); margin-top: 12px; }
+.wa-ok { text-align: center; font-size: 44px; margin: 8px 0; }
+.wa-connect-btn.connected { background: #087f5b; }
+.wa-connect-btn.paused { background: #b7791f; }
+.wa-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+.wa-pause-btn {
+    display: none;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    align-items: center;
+    white-space: nowrap;
+}
+</style>
+</head>
+<body>
+<header>
+    <div>
+        <div class="brand">Order<span>Mate</span> 📦</div>
+        <p>Your business, organised.</p>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px;">
+        <button id="themeToggle" type="button" class="theme-toggle" aria-label="Toggle dark mode">
+            <span id="themeIcon">🌙</span>
+        </button>
+        <div id="userHeaderSection" style="display:none;">
+            <button id="logoutBtn" type="button" class="secondary" style="margin-top:0; background:transparent; color:var(--green-soft); border:1px solid rgba(255,255,255,0.25);">Logout</button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div id="errorBox" class="error-box"></div>
+
+    <div id="authScreen" class="card">
+        <h2 id="authTitle">Merchant Login</h2>
+        <p class="small" id="authSubtitle">Sign in to manage your inventory and orders.</p>
+        
+        <div>
+            <label for="authEmail">Email address</label>
+            <input id="authEmail" type="email" placeholder="name@business.com">
+
+            <label for="authPassword">Password</label>
+            <input id="authPassword" type="password" placeholder="••••••••">
+
+            <button class="primary" type="button" id="authSubmitBtn">Sign In</button>
+        </div>
+        
+        <div class="auth-switch">
+            <span id="authSwitchText">Don't have an account?</span> 
+            <button type="button" id="toggleModeBtn">Sign Up</button>
+        </div>
+    </div>
+
+    <div id="pendingScreen" class="card" style="display:none; text-align:center; padding: 30px;">
+        <h2>⏳ Account Pending Approval</h2>
+        <p class="small" style="margin-top:15px; line-height: 1.6;">
+            Your account has been created successfully and is awaiting review by the administrator. 
+            Once approved, you will get full access to your business dashboard.
+        </p>
+        <button class="secondary" type="button" id="pendingLogoutBtn" style="margin-top:20px;">Logout</button>
+    </div>
+
+    <div id="appDashboard" style="display:none;">
+        <div class="dashboard-header">
+            <div>
+                <h2>Business dashboard 👋</h2>
+                <p class="small">Here's an overview of your business.</p>
+            </div>
+
+            <!-- WhatsApp Connect Button (top right) -->
+            <div class="wa-actions">
+            <button id="whatsapp-connect-btn" type="button" class="wa-connect-btn" onclick="launchWhatsAppSignup()">
+                <svg viewBox="0 0 24 24" fill="white">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                </svg>
+                Connect WhatsApp
+            </button>
+            <button id="wa-pause-btn" type="button" class="wa-pause-btn" onclick="waTogglePause()">Pause replies</button>
+            <button id="wa-pay-btn" type="button" class="wa-pause-btn" style="display:inline-flex" onclick="waOpenPayment()">🏦 Payment details</button>
+            </div>
+        </div>
+
+        <section class="stats">
+            <div class="card">
+                <div class="stat-label">Total orders</div>
+                <div class="stat-value" id="totalOrders">0</div>
+            </div>
+            <div class="card">
+                <div class="stat-label">Sales recorded</div>
+                <div class="stat-value" id="totalSales">₦0</div>
+            </div>
+            <div class="card">
+                <div class="stat-label">Total profit</div>
+                <div class="stat-value" id="totalProfit">₦0</div>
+            </div>
+            <div class="card">
+                <div class="stat-label">Unpaid balance</div>
+                <div class="stat-value" id="unpaid">₦0</div>
+            </div>
+            <div class="card">
+                <div class="stat-label">Products</div>
+                <div class="stat-value" id="totalProducts">0</div>
+            </div>
+        </section>
+
+        <nav class="tabs" aria-label="Main sections">
+            <button type="button" class="active" data-panel="products">🛍️ Products</button>
+            <button type="button" data-panel="orders">📦 Orders</button>
+        </nav>
+
+        <section class="panel active" id="products">
+            <div class="card">
+                <h2>Add a product</h2>
+                <div>
+                    <label for="productName">Product name</label>
+                    <input id="productName" placeholder="e.g. Oud Perfume">
+
+                    <label for="productPrice">Selling price (₦)</label>
+                    <input id="productPrice" type="number" placeholder="8000">
+
+                    <label for="productCost">Cost price (₦) — optional</label>
+                    <input id="productCost" type="number" placeholder="Enter cost price">
+
+                    <label for="productStock">Available stock</label>
+                    <input id="productStock" type="number" placeholder="10">
+
+                    <label for="productDesc">Description — optional</label>
+                    <textarea id="productDesc" rows="4" maxlength="800" placeholder="e.g. Core i5, 16GB RAM, 512GB SSD, 14 inch screen"></textarea>
+
+                    <div id="photoBox"></div>
+
+                    <button class="primary" type="button" id="saveProductBtn">Add product</button>
+                </div>
+                <div id="productSuccess" class="success-msg"></div>
+            </div>
+
+            <div class="card" style="margin-top:15px">
+                <h2>Your products</h2>
+                <div id="productList" class="empty">No products yet. Add your first product above.</div>
+            </div>
+        </section>
+
+        <section class="panel" id="orders">
+            <div class="card">
+                <h2>Record a new order</h2>
+                <div>
+                    <label for="customerName">Customer name</label>
+                    <input id="customerName" placeholder="Customer's name">
+
+                    <label for="customerPhone">Phone number (optional)</label>
+                    <input id="customerPhone" type="tel" placeholder="Customer's number">
+
+                    <label for="orderProduct">Product</label>
+                    <select id="orderProduct">
+                        <option value="">Add a product first</option>
+                    </select>
+
+                    <label for="orderQuantity">Quantity</label>
+                    <input id="orderQuantity" type="number" value="1">
+
+                    <label for="amountPaid">Amount paid (₦)</label>
+                    <input id="amountPaid" type="number" value="0">
+
+                    <button class="primary" type="button" id="saveOrderBtn">Save order</button>
+                </div>
+                <div id="orderSuccess" class="success-msg"></div>
+            </div>
+
+            <div class="card" style="margin-top:15px">
+                <h2>Recent orders</h2>
+                <div id="orderList" class="empty">No orders recorded yet.</div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer>OrderMate · Built by SWAG 💚</footer>
+
+<div id="waModal" class="wa-modal">
+    <div class="wa-modal-card">
+        <button type="button" class="wa-close" id="waClose" aria-label="Close">&times;</button>
+        <h3>Connect WhatsApp</h3>
+        <div id="waBody"></div>
+    </div>
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    // ---- Theme toggle ----
+    var themeToggle = document.getElementById("themeToggle");
+    var themeIcon = document.getElementById("themeIcon");
+
+    function applyTheme(isDark) {
+        if (isDark) {
+            document.documentElement.classList.add("dark");
+            if (themeIcon) themeIcon.textContent = "☀️";
+            localStorage.setItem("ordermate-theme", "dark");
+        } else {
+            document.documentElement.classList.remove("dark");
+            if (themeIcon) themeIcon.textContent = "🌙";
+            localStorage.setItem("ordermate-theme", "light");
+        }
+    }
+
+    // Load saved preference or system preference
+    var saved = localStorage.getItem("ordermate-theme");
+    var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(saved === "dark" || (!saved && prefersDark));
+
+    if (themeToggle) {
+        themeToggle.addEventListener("click", function () {
+            var isDark = document.documentElement.classList.contains("dark");
+            applyTheme(!isDark);
+        });
+    }
+
+    var SUPABASE_URL = "https://tpunbgngahnfxfvywxrq.supabase.co";
+    var SUPABASE_KEY = "sb_publishable_2_fOYl4WEy5al6OjupJb9w_0vqE4S7t";
+    var client = null;
+
+    try {
+        if (window.supabase) {
+            client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        }
+    } catch (e) {
+        console.error("Supabase init error:", e);
+    }
+
+    var currentUser = null;
+    var isSignUpMode = false;
+    var products = [];
+    var orders = [];
+
+    function showError(msg) {
+        var box = document.getElementById("errorBox");
+        if (box) {
+            box.style.display = "block";
+            box.textContent = "Error: " + msg;
+        }
+        console.error(msg);
+    }
+
+    function clearError() {
+        var box = document.getElementById("errorBox");
+        if (box) box.style.display = "none";
+    }
+
+    function showSuccess(id, msg) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.style.display = "block";
+        el.textContent = msg;
+        setTimeout(function () { el.style.display = "none"; }, 2500);
+    }
+
+    function money(val) {
+        return "₦" + Number(val || 0).toLocaleString("en-NG", { maximumFractionDigits: 2 });
+    }
+
+    // ---- Auth toggle ----
+    var toggleBtn = document.getElementById("toggleModeBtn");
+    var switchText = document.getElementById("authSwitchText");
+
+    if (toggleBtn) {
+        toggleBtn.addEventListener("click", function () {
+            isSignUpMode = !isSignUpMode;
+            document.getElementById("authTitle").textContent = isSignUpMode ? "Merchant Sign Up" : "Merchant Login";
+            document.getElementById("authSubtitle").textContent = isSignUpMode
+                ? "Create an account to set up your store."
+                : "Sign in to manage your inventory and orders.";
+            document.getElementById("authSubmitBtn").textContent = isSignUpMode ? "Sign Up" : "Sign In";
+            switchText.textContent = isSignUpMode ? "Already have an account?" : "Don't have an account?";
+            toggleBtn.textContent = isSignUpMode ? "Sign In" : "Sign Up";
+            clearError();
+        });
+    }
+
+    // ---- Sign In / Sign Up ----
+    var authSubmitBtn = document.getElementById("authSubmitBtn");
+    if (authSubmitBtn) {
+        authSubmitBtn.addEventListener("click", async function () {
+            clearError();
+            if (!client) {
+                showError("Supabase client not loaded. Check your internet connection.");
+                return;
+            }
+
+            var email = (document.getElementById("authEmail").value || "").trim();
+            var password = document.getElementById("authPassword").value || "";
+
+            if (!email || !password) {
+                showError("Please enter both email and password.");
+                return;
+            }
+
+            authSubmitBtn.textContent = "Processing...";
+            authSubmitBtn.disabled = true;
+
+            try {
+                if (isSignUpMode) {
+                    var res = await client.auth.signUp({ email: email, password: password });
+                    if (res.error) {
+                        showError(res.error.message);
+                    } else {
+                        alert("Account created successfully! You can now Sign In.");
+                        isSignUpMode = false;
+                        document.getElementById("authTitle").textContent = "Merchant Login";
+                        document.getElementById("authSubtitle").textContent = "Sign in to manage your inventory and orders.";
+                        authSubmitBtn.textContent = "Sign In";
+                        switchText.textContent = "Don't have an account?";
+                        toggleBtn.textContent = "Sign Up";
+                    }
+                } else {
+                    var res = await client.auth.signInWithPassword({ email: email, password: password });
+                    if (res.error) {
+                        showError(res.error.message);
+                    } else {
+                        await checkUserSession();
+                    }
+                }
+            } catch (err) {
+                showError(err.message || "An unexpected error occurred.");
+            } finally {
+                authSubmitBtn.textContent = isSignUpMode ? "Sign Up" : "Sign In";
+                authSubmitBtn.disabled = false;
+            }
+        });
+    }
+
+    // ---- Logout ----
+    async function signOut() {
+        if (client) await client.auth.signOut();
+        currentUser = null;
+        location.reload();
+    }
+
+    var logoutBtn = document.getElementById("logoutBtn");
+    var pendingLogoutBtn = document.getElementById("pendingLogoutBtn");
+    if (logoutBtn) logoutBtn.addEventListener("click", signOut);
+    if (pendingLogoutBtn) pendingLogoutBtn.addEventListener("click", signOut);
+
+    // ---- Session check ----
+    async function checkUserSession() {
+        if (!client) return;
+
+        try {
+            var sessionData = await client.auth.getSession();
+            var session = sessionData.data ? sessionData.data.session : null;
+
+            if (!session) {
+                document.getElementById("authScreen").style.display = "block";
+                document.getElementById("appDashboard").style.display = "none";
+                document.getElementById("pendingScreen").style.display = "none";
+                document.getElementById("userHeaderSection").style.display = "none";
+                return;
+            }
+
+            currentUser = session.user;
+
+            var profileRes = await client.from("profiles").select("status").eq("id", currentUser.id);
+            var status = (profileRes.data && profileRes.data.length > 0)
+                ? profileRes.data[0].status
+                : "pending";
+
+            document.getElementById("authScreen").style.display = "none";
+            document.getElementById("userHeaderSection").style.display = "block";
+
+            if (status !== "approved") {
+                document.getElementById("pendingScreen").style.display = "block";
+                document.getElementById("appDashboard").style.display = "none";
+            } else {
+                document.getElementById("pendingScreen").style.display = "none";
+                document.getElementById("appDashboard").style.display = "block";
+                await loadCloudData();
+                waRefreshButton();
+                loadPhotoAccess();
+            }
+        } catch (e) {
+            showError("Session check error: " + e.message);
+        }
+    }
+
+    // ---- Load data ----
+    async function loadCloudData() {
+        if (!currentUser || !client) return;
+
+        try {
+            var pRes = await client
+                .from("products")
+                .select("*")
+                .eq("user_id", currentUser.id);
+
+            if (pRes.error) throw pRes.error;
+            products = pRes.data || [];
+
+            var oRes = await client
+                .from("orders")
+                .select("*")
+                .eq("user_id", currentUser.id);
+
+            if (oRes.error) throw oRes.error;
+            orders = oRes.data || [];
+
+            renderProducts();
+            renderOrders();
+        } catch (e) {
+            showError("Data load error: " + e.message);
+        }
+    }
+
+    // ---- Tabs ----
+    document.querySelectorAll(".tabs button").forEach(function (button) {
+        button.addEventListener("click", function () {
+            document.querySelectorAll(".tabs button").forEach(function (b) {
+                b.classList.remove("active");
+            });
+            document.querySelectorAll(".panel").forEach(function (panel) {
+                panel.classList.remove("active");
+            });
+            button.classList.add("active");
+            var targetPanel = document.getElementById(button.getAttribute("data-panel"));
+            if (targetPanel) targetPanel.classList.add("active");
+        });
+    });
+
+    // ---- Render products ----
+    // ---- Product descriptions and photos (photos are a paid add-on) ----
+    var PHOTOS_BUCKET = "product-images";
+    var MAX_PHOTOS = 3;
+    // Your WhatsApp number with country code and no plus, e.g. 2348012345678.
+    // Sellers who tap "Message OrderMate to unlock" will message this number.
+    var UNLOCK_WHATSAPP = "";
+    var photosEnabled = false;
+    var photoBoxDrawn = false;
+
+    function unlockLink() {
+        var msg = encodeURIComponent("Hello, I want to unlock product photos on OrderMate.");
+        return UNLOCK_WHATSAPP
+            ? "<a href='https://wa.me/" + UNLOCK_WHATSAPP + "?text=" + msg + "' target='_blank' rel='noopener'>Message OrderMate to unlock</a>"
+            : "Message OrderMate to unlock it.";
+    }
+
+    function lockedHtml() {
+        return "<div class='photo-lock'><strong>\uD83D\uDD12 Product photos</strong><br>" +
+            "Send your product photos to customers on WhatsApp. Photos are an add-on for \u20A62,000 a month (up to " + MAX_PHOTOS + " per product). " +
+            unlockLink() + "</div>";
+    }
+
+    function renderPhotoBox() {
+        var box = document.getElementById("photoBox");
+        if (!box) return;
+        if (!photosEnabled) { box.innerHTML = lockedHtml(); return; }
+        box.innerHTML =
+            "<label for='productPhotos'>Photos \u2014 optional (up to " + MAX_PHOTOS + ")</label>" +
+            "<input id='productPhotos' type='file' accept='image/*' multiple>" +
+            "<div class='small'>Photos are shrunk automatically so they load fast.</div>";
+    }
+
+    async function loadPhotoAccess() {
+        if (!client || !currentUser) return;
+        var on = photosEnabled;
+        try {
+            var r = await client.from("profiles").select("photos_enabled").eq("id", currentUser.id);
+            if (!r.error) on = !!(r.data && r.data[0] && r.data[0].photos_enabled);
+        } catch (e) { /* keep what we had */ }
+        var changed = on !== photosEnabled || !photoBoxDrawn;
+        photosEnabled = on;
+        photoBoxDrawn = true;
+        if (changed) { renderPhotoBox(); renderProducts(); }
+    }
+    setInterval(loadPhotoAccess, 60000);
+
+    // Shrinks a photo to about 1000px and JPEG quality 72 (usually 80-150 KB)
+    function compressImage(file, maxSide, quality) {
+        return new Promise(function (resolve, reject) {
+            var img = new Image();
+            var url = URL.createObjectURL(file);
+            img.onload = function () {
+                var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+                var w = Math.max(1, Math.round(img.width * scale));
+                var h = Math.max(1, Math.round(img.height * scale));
+                var canvas = document.createElement("canvas");
+                canvas.width = w;
+                canvas.height = h;
+                var ctx = canvas.getContext("2d");
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                URL.revokeObjectURL(url);
+                canvas.toBlob(function (blob) {
+                    if (blob) resolve(blob); else reject(new Error("Could not process the photo"));
+                }, "image/jpeg", quality);
+            };
+            img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("Could not read that photo. Try a JPG or PNG.")); };
+            img.src = url;
+        });
+    }
+
+    function photoPathFromUrl(url) {
+        var marker = "/" + PHOTOS_BUCKET + "/";
+        var s = String(url);
+        var i = s.indexOf(marker);
+        return i === -1 ? null : decodeURIComponent(s.slice(i + marker.length));
+    }
+
+    async function removePhotoFiles(urls) {
+        var paths = (urls || []).map(photoPathFromUrl).filter(Boolean);
+        if (!paths.length || !client) return;
+        try { await client.storage.from(PHOTOS_BUCKET).remove(paths); } catch (e) { /* not important */ }
+    }
+
+    // Uploads up to (MAX_PHOTOS - already) photos and returns their public links
+    async function uploadPhotos(fileList, already) {
+        var room = Math.max(0, MAX_PHOTOS - already);
+        var files = Array.prototype.slice.call(fileList || [], 0, room);
+        var urls = [];
+        for (var i = 0; i < files.length; i++) {
+            if (!/^image\//.test(files[i].type)) continue;
+            var blob = await compressImage(files[i], 1000, 0.72);
+            var path = currentUser.id + "/" + Date.now() + "-" + i + "-" + Math.random().toString(36).slice(2, 7) + ".jpg";
+            var up = await client.storage.from(PHOTOS_BUCKET).upload(path, blob, { contentType: "image/jpeg", upsert: false });
+            if (up.error) { await removePhotoFiles(urls); throw up.error; }
+            urls.push(client.storage.from(PHOTOS_BUCKET).getPublicUrl(path).data.publicUrl);
+        }
+        return urls;
+    }
+
+    // The "Edit description & photos" box under each product
+    function buildEditor(product) {
+        var wrap = document.createElement("div");
+        wrap.className = "edit-box";
+
+        var ta = document.createElement("textarea");
+        ta.rows = 4;
+        ta.maxLength = 800;
+        ta.value = product.description || "";
+        ta.placeholder = "Description, e.g. Core i5, 16GB RAM, 512GB SSD";
+        wrap.appendChild(ta);
+
+        var imgs = Array.isArray(product.images) ? product.images.slice() : [];
+        var thumbs = document.createElement("div");
+        thumbs.className = "thumbs";
+        wrap.appendChild(thumbs);
+        function drawThumbs() {
+            thumbs.innerHTML = "";
+            imgs.forEach(function (url, idx) {
+                var t = document.createElement("div");
+                t.className = "thumb";
+                var im = document.createElement("img");
+                im.src = url;
+                im.alt = "";
+                var x = document.createElement("button");
+                x.type = "button";
+                x.textContent = "\u00D7";
+                x.onclick = function () { imgs.splice(idx, 1); drawThumbs(); };
+                t.appendChild(im);
+                t.appendChild(x);
+                thumbs.appendChild(t);
+            });
+        }
+        drawThumbs();
+
+        var fileInput = null;
+        if (photosEnabled) {
+            fileInput = document.createElement("input");
+            fileInput.type = "file";
+            fileInput.accept = "image/*";
+            fileInput.multiple = true;
+            wrap.appendChild(fileInput);
+        } else {
+            var lock = document.createElement("div");
+            lock.innerHTML = lockedHtml();
+            wrap.appendChild(lock);
+        }
+
+        var save = document.createElement("button");
+        save.type = "button";
+        save.className = "primary";
+        save.textContent = "Save details";
+        save.onclick = async function () {
+            save.disabled = true;
+            save.textContent = "Saving...";
+            var added = [];
+            try {
+                if (fileInput && fileInput.files && fileInput.files.length) added = await uploadPhotos(fileInput.files, imgs.length);
+                var finalImgs = imgs.concat(added);
+                var removed = (product.images || []).filter(function (u) { return finalImgs.indexOf(u) === -1; });
+                var res = await client.from("products")
+                    .update({ description: ta.value.trim(), images: finalImgs })
+                    .eq("id", product.id);
+                if (res.error) throw res.error;
+                await removePhotoFiles(removed);
+                product.description = ta.value.trim();
+                product.images = finalImgs;
+                renderProducts();
+            } catch (e) {
+                await removePhotoFiles(added);
+                showError("Could not save details: " + (e.message || e));
+                save.disabled = false;
+                save.textContent = "Save details";
+            }
+        };
+        wrap.appendChild(save);
+        return wrap;
+    }
+
+    // Warns when a product is about to run out (5 or fewer)
+    function stockNote(n) {
+        n = Number(n);
+        if (n <= 0) return " · \u274C Out of stock";
+        if (n <= 5) return " · \u26A0\uFE0F Low stock";
+        return "";
+    }
+
+    function renderProducts() {
+        var list = document.getElementById("productList");
+        if (!list) return;
+
+        list.innerHTML = "";
+
+        if (!products.length) {
+            list.textContent = "No products yet. Add your first product above.";
+            list.className = "empty";
+        } else {
+            list.className = "";
+            products.forEach(function (product, index) {
+                var item = document.createElement("div");
+                item.className = "item";
+                item.innerHTML =
+                    "<strong>" + waEsc(product.name) + "</strong>" +
+                    "<div class='small'>" + money(product.price) + " · Stock: " + product.stock + stockNote(product.stock) + "</div>" +
+                    (product.description
+                        ? "<div class='small'>" + waEsc(String(product.description).slice(0, 140)) + (String(product.description).length > 140 ? "\u2026" : "") + "</div>"
+                        : "");
+
+                if (Array.isArray(product.images) && product.images.length) {
+                    var strip = document.createElement("div");
+                    strip.className = "thumbs";
+                    product.images.forEach(function (url) {
+                        var t = document.createElement("div");
+                        t.className = "thumb";
+                        var im = document.createElement("img");
+                        im.src = url;
+                        im.alt = "";
+                        t.appendChild(im);
+                        strip.appendChild(t);
+                    });
+                    item.appendChild(strip);
+                }
+
+                var editBtn = document.createElement("button");
+                editBtn.type = "button";
+                editBtn.className = "secondary";
+                editBtn.textContent = "Edit description & photos";
+                var editor = null;
+                editBtn.onclick = function () {
+                    if (editor) { editor.remove(); editor = null; return; }
+                    editor = buildEditor(product);
+                    item.appendChild(editor);
+                };
+                item.appendChild(editBtn);
+
+                var removeBtn = document.createElement("button");
+                removeBtn.type = "button";
+                removeBtn.className = "secondary";
+                removeBtn.textContent = "Remove product";
+                removeBtn.onclick = async function () {
+                    if (!confirm("Remove " + product.name + "?")) return;
+                    try {
+                        if (client) {
+                            var photoLinks = (product.images || []).slice();
+                            var del = await client.from("products").delete().eq("id", product.id);
+                            if (del.error) throw del.error;
+                            await removePhotoFiles(photoLinks);
+                        }
+                        products.splice(index, 1);
+                        renderProducts();
+                    } catch (e) {
+                        showError("Could not remove product: " + e.message);
+                    }
+                };
+                item.appendChild(removeBtn);
+                list.appendChild(item);
+            });
+        }
+
+        // Update product select for orders
+        var select = document.getElementById("orderProduct");
+        if (select) {
+            select.innerHTML = "";
+            if (!products.length) {
+                select.innerHTML = "<option value=''>Add a product first</option>";
+            } else {
+                products.forEach(function (product) {
+                    var opt = document.createElement("option");
+                    opt.value = product.id;
+                    opt.textContent = product.name + " — " + money(product.price);
+                    select.appendChild(opt);
+                });
+            }
+        }
+
+        updateDashboard();
+    }
+
+    // ---- Render orders ----
+    function renderOrders() {
+        var list = document.getElementById("orderList");
+        if (!list) return;
+
+        list.innerHTML = "";
+
+        if (!orders.length) {
+            list.textContent = "No orders recorded yet.";
+            list.className = "empty";
+            updateDashboard();
+            return;
+        }
+
+        list.className = "";
+        orders.forEach(function (order, index) {
+            var item = document.createElement("div");
+            item.className = "item";
+            item.innerHTML =
+                "<strong>" + waEsc(order.customer_name || "Customer") + "</strong>" +
+                "<div class='small'>" + (order.quantity || 1) + " × " + waEsc(order.product_name || "Item") + "</div>" +
+                (order.source === "WhatsApp"
+                    ? "<div class='small'>\uD83D\uDCF2 Ordered on WhatsApp" + (order.customer_phone ? " · " + waEsc(order.customer_phone) : "") + "</div>"
+                    : "") +
+                (order.notes ? "<div class='small'>" + waEsc(order.notes).replace(/\n/g, " · ") + "</div>" : "") +
+                "<div>Total: " + money(order.total_amount) + " · Paid: " + money(order.amount_paid) + "</div>";
+
+            var badge = document.createElement("span");
+            badge.className = "badge";
+            badge.textContent = order.status ||
+                (order.amount_paid >= order.total_amount ? "Fully Paid" : "Unpaid Balance");
+            item.appendChild(badge);
+
+            if (Number(order.amount_paid || 0) < Number(order.total_amount || 0)) {
+                var paidBtn = document.createElement("button");
+                paidBtn.type = "button";
+                paidBtn.className = "primary";
+                paidBtn.style.display = "block";
+                paidBtn.textContent = "Mark as paid";
+                paidBtn.onclick = async function () {
+                    try {
+                        var upd = await client.from("orders")
+                            .update({ amount_paid: order.total_amount, status: "Paid" })
+                            .eq("id", order.id);
+                        if (upd.error) throw upd.error;
+                        order.amount_paid = order.total_amount;
+                        order.status = "Paid";
+                        renderOrders();
+                    } catch (e) {
+                        showError("Could not update order: " + e.message);
+                    }
+                };
+                item.appendChild(paidBtn);
+            }
+
+            var deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "secondary";
+            deleteBtn.style.display = "block";
+            deleteBtn.textContent = "Delete order";
+            deleteBtn.onclick = async function () {
+                if (!confirm("Delete this order?")) return;
+                try {
+                    if (client) {
+                        var del = await client.from("orders").delete().eq("id", order.id);
+                        if (del.error) throw del.error;
+                    }
+                    orders.splice(index, 1);
+                    renderOrders();
+                } catch (e) {
+                    showError("Could not delete order: " + e.message);
+                }
+            };
+            item.appendChild(deleteBtn);
+
+            if (order.customer_phone) {
+                var cleanPhone = String(order.customer_phone).replace(/\D/g, "");
+                if (cleanPhone.startsWith("0")) {
+                    cleanPhone = "234" + cleanPhone.substring(1);
+                }
+
+                var itemName = order.product_name || "your order";
+                var msgText =
+                    "Hello " + order.customer_name +
+                    ", thank you so much for buying " + itemName +
+                    " (Qty: " + order.quantity + ") from us! We appreciate your patronage.";
+
+                var waBtn = document.createElement("a");
+                waBtn.href = "https://wa.me/" + cleanPhone + "?text=" + encodeURIComponent(msgText);
+                waBtn.target = "_blank";
+                waBtn.rel = "noopener noreferrer";
+                waBtn.textContent = "Message on WhatsApp";
+                waBtn.style.cssText =
+                    "display:inline-block;margin-top:8px;padding:8px 12px;" +
+                    "background-color:#25D366;color:#fff;border-radius:6px;" +
+                    "text-decoration:none;font-weight:bold;";
+                item.appendChild(waBtn);
+            }
+
+            list.appendChild(item);
+        });
+
+        updateDashboard();
+    }
+
+    // ---- Dashboard stats ----
+    function updateDashboard() {
+        var totalOrdersEl = document.getElementById("totalOrders");
+        var totalSalesEl = document.getElementById("totalSales");
+        var unpaidEl = document.getElementById("unpaid");
+        var totalProfitEl = document.getElementById("totalProfit");
+        var totalProductsEl = document.getElementById("totalProducts");
+
+        if (totalOrdersEl) totalOrdersEl.textContent = orders.length;
+
+        var sales = orders.reduce(function (sum, o) {
+            return sum + (Number(o.total_amount) || 0);
+        }, 0);
+        if (totalSalesEl) totalSalesEl.textContent = money(sales);
+
+        var totalPaid = orders.reduce(function (sum, o) {
+            return sum + (Number(o.amount_paid) || 0);
+        }, 0);
+        if (unpaidEl) unpaidEl.textContent = money(Math.max(0, sales - totalPaid));
+
+        var totalProfit = orders.reduce(function (sum, o) {
+            var cost = (Number(o.cost_price) || 0) * (Number(o.quantity) || 1);
+            return sum + ((Number(o.total_amount) || 0) - cost);
+        }, 0);
+        if (totalProfitEl) totalProfitEl.textContent = money(totalProfit);
+
+        if (totalProductsEl) totalProductsEl.textContent = products.length;
+    }
+
+    // ---- Save product ----
+    var saveProductBtn = document.getElementById("saveProductBtn");
+    if (saveProductBtn) {
+        saveProductBtn.addEventListener("click", async function () {
+            clearError();
+
+            if (!client) {
+                showError("Supabase client not initialized.");
+                return;
+            }
+            if (!currentUser) {
+                showError("User session not loaded. Please sign in again.");
+                return;
+            }
+
+            var name = (document.getElementById("productName").value || "").trim();
+            var priceInput = document.getElementById("productPrice").value;
+            var stockInput = document.getElementById("productStock").value;
+            var costInput = document.getElementById("productCost").value;
+
+            var price = Number(priceInput);
+            var stock = Number(stockInput);
+            var costPrice = costInput === "" ? 0 : Number(costInput);
+
+            if (
+                !name ||
+                priceInput === "" ||
+                stockInput === "" ||
+                !Number.isFinite(price) ||
+                !Number.isFinite(stock) ||
+                price < 0 ||
+                stock < 0 ||
+                !Number.isFinite(costPrice) ||
+                costPrice < 0
+            ) {
+                showError("Please enter a valid product name, price, and stock.");
+                return;
+            }
+
+            saveProductBtn.disabled = true;
+            saveProductBtn.textContent = "Saving...";
+
+            try {
+                var uploaded = [];
+                var photoInput = document.getElementById("productPhotos");
+                if (photosEnabled && photoInput && photoInput.files && photoInput.files.length) {
+                    uploaded = await uploadPhotos(photoInput.files, 0);
+                }
+
+                var newProductData = {
+                    user_id: currentUser.id,
+                    name: name,
+                    price: price,
+                    cost_price: costPrice,
+                    stock: stock,
+                    description: (document.getElementById("productDesc").value || "").trim(),
+                    images: uploaded
+                };
+
+                var res = await client
+                    .from("products")
+                    .insert(newProductData)
+                    .select();
+
+                if (res.error && /description|images/i.test(res.error.message || "")) {
+                    // the database has no description/photo columns yet: save the product without them
+                    delete newProductData.description;
+                    delete newProductData.images;
+                    res = await client.from("products").insert(newProductData).select();
+                }
+
+                if (res.error) {
+                    await removePhotoFiles(uploaded);
+                    showError("Could not save product: " + res.error.message);
+                    return;
+                }
+
+                if (res.data && res.data.length > 0) {
+                    products.push(res.data[0]);
+                }
+
+                renderProducts();
+                showSuccess("productSuccess", "Product saved successfully!");
+
+                document.getElementById("productName").value = "";
+                document.getElementById("productPrice").value = "";
+                document.getElementById("productCost").value = "";
+                document.getElementById("productStock").value = "";
+                document.getElementById("productDesc").value = "";
+                if (photoInput) photoInput.value = "";
+            } catch (err) {
+                showError("Could not save product: " + (err.message || "Unknown error"));
+            } finally {
+                saveProductBtn.disabled = false;
+                saveProductBtn.textContent = "Add product";
+            }
+        });
+    }
+
+    // ---- Save order ----
+    var saveOrderBtn = document.getElementById("saveOrderBtn");
+    if (saveOrderBtn) {
+        saveOrderBtn.addEventListener("click", async function () {
+            clearError();
+
+            if (!client || !currentUser) {
+                showError("Session not ready. Please sign in again.");
+                return;
+            }
+
+            var customerName = (document.getElementById("customerName").value || "").trim();
+            var customerPhone = (document.getElementById("customerPhone").value || "").trim();
+            var productId = document.getElementById("orderProduct").value;
+            var quantityInput = document.getElementById("orderQuantity").value;
+            var amountPaidInput = document.getElementById("amountPaid").value;
+
+            var quantity = Number(quantityInput);
+            var amountPaid = amountPaidInput === "" ? 0 : Number(amountPaidInput);
+
+            if (
+                !customerName ||
+                !productId ||
+                quantityInput === "" ||
+                !Number.isFinite(quantity) ||
+                quantity <= 0 ||
+                !Number.isFinite(amountPaid) ||
+                amountPaid < 0
+            ) {
+                showError("Please enter a customer name, product, valid quantity, and valid amount paid.");
+                return;
+            }
+
+            var selectedProduct = products.find(function (p) {
+                return String(p.id) === String(productId);
+            });
+
+            if (!selectedProduct) {
+                showError("The selected product could not be found. Please refresh.");
+                return;
+            }
+
+            if (Number(selectedProduct.stock) < quantity) {
+                showError("Not enough stock available for this order.");
+                return;
+            }
+
+            var totalPrice = Number(selectedProduct.price) * quantity;
+
+            var newOrderData = {
+                user_id: currentUser.id,
+                customer_name: customerName,
+                customer_phone: customerPhone,
+                product_id: productId,
+                product_name: selectedProduct.name,
+                quantity: quantity,
+                total_amount: totalPrice,
+                amount_paid: amountPaid,
+                status: amountPaid >= totalPrice ? "Paid" : "Unpaid",
+                cost_price: Number(selectedProduct.cost_price || 0)
+            };
+
+            saveOrderBtn.disabled = true;
+            saveOrderBtn.textContent = "Saving...";
+
+            try {
+                var res = await client
+                    .from("orders")
+                    .insert(newOrderData)
+                    .select();
+
+                if (res.error) {
+                    showError("Could not save order: " + res.error.message);
+                    return;
+                }
+
+                // Reduce stock
+                var newStock = Number(selectedProduct.stock) - quantity;
+                await client
+                    .from("products")
+                    .update({ stock: newStock })
+                    .eq("id", selectedProduct.id);
+
+                selectedProduct.stock = newStock;
+
+                if (res.data && res.data.length > 0) {
+                    var savedOrder = res.data[0];
+                    // Ensure phone is present even if Supabase returns it differently
+                    if (!savedOrder.customer_phone && customerPhone) {
+                        savedOrder.customer_phone = customerPhone;
+                    }
+                    orders.push(savedOrder);
+                } else if (customerPhone) {
+                    // Fallback if select returns nothing but we have the data
+                    orders.push(Object.assign({}, newOrderData, { id: Date.now() }));
+                }
+
+                renderProducts();
+                renderOrders();
+                showSuccess("orderSuccess", "Order saved successfully!");
+
+                document.getElementById("customerName").value = "";
+                document.getElementById("customerPhone").value = "";
+                document.getElementById("orderQuantity").value = "1";
+                document.getElementById("amountPaid").value = "0";
+            } catch (err) {
+                showError("Could not save order: " + (err.message || "Unknown error"));
+            } finally {
+                saveOrderBtn.disabled = false;
+                saveOrderBtn.textContent = "Save order";
+            }
+        });
+    }
+
+    // ========== WhatsApp Connect (QR code / pairing code via OrderMate server) ==========
+    // Your hosted OrderMate server on Railway.
+    var WA_SERVER_URL = "https://ordermate-server-production.up.railway.app";
+
+    var waPoll = null;
+    var waPausedState = false;
+    var waMode = null;
+
+    function waEsc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+    }
+
+    async function waApi(path, method, body) {
+        var sd = await client.auth.getSession();
+        var session = sd.data ? sd.data.session : null;
+        if (!session) throw new Error("Please log in again.");
+        var res = await fetch(WA_SERVER_URL + path, {
+            method: method || "GET",
+            headers: {
+                "Authorization": "Bearer " + session.access_token,
+                "Content-Type": "application/json"
+            },
+            body: body ? JSON.stringify(body) : undefined
+        });
+        if (!res.ok) throw new Error("Server said " + res.status);
+        return res.json();
+    }
+
+    function waBody(html) {
+        document.getElementById("waBody").innerHTML = html;
+    }
+
+    function waStopPolling() {
+        if (waPoll) { clearInterval(waPoll); waPoll = null; }
+    }
+
+    function waSetButton(connected, paused) {
+        var btn = document.getElementById("whatsapp-connect-btn");
+        if (!btn) return;
+        var svg = btn.querySelector("svg");
+        var svgHtml = svg ? svg.outerHTML : "";
+        var label = " Connect WhatsApp";
+        if (connected && paused) label = " Auto-replies paused";
+        else if (connected) label = " WhatsApp connected \u2713";
+        btn.innerHTML = svgHtml + label;
+        waPausedState = !!paused;
+        var pill = document.getElementById("wa-pause-btn");
+        if (pill) {
+            pill.style.display = connected ? "inline-flex" : "none";
+            pill.textContent = paused ? "\u25B6 Resume replies" : "\u23F8 Pause replies";
+        }
+        btn.classList.remove("connected");
+        btn.classList.remove("paused");
+        if (connected && paused) btn.classList.add("paused");
+        else if (connected) btn.classList.add("connected");
+    }
+
+    async function waRefreshButton() {
+        if (!currentUser) return;
+        try {
+            var st = await waApi("/status");
+            waSetButton(st.status === "connected", st.paused);
+        } catch (e) { /* server offline: leave the button as it is */ }
+    }
+    setInterval(waRefreshButton, 8000);
+
+    async function syncOrders() {
+        if (!currentUser || !client) return;
+        try {
+            var oRes = await client.from("orders").select("*").eq("user_id", currentUser.id);
+            if (oRes.error) return;
+            var fresh = oRes.data || [];
+            var changed = fresh.length !== orders.length || fresh.some(function (o) {
+                var old = orders.find(function (x) { return String(x.id) === String(o.id); });
+                return !old || old.amount_paid !== o.amount_paid || old.status !== o.status;
+            });
+            if (!changed) return;
+            orders = fresh;
+            var pRes = await client.from("products").select("*").eq("user_id", currentUser.id);
+            if (!pRes.error) { products = pRes.data || []; renderProducts(); }
+            renderOrders();
+        } catch (e) { /* try again next time */ }
+    }
+    setInterval(syncOrders, 15000);
+
+    window.waOpenPayment = function () {
+        if (!currentUser || !currentUser.id) { alert("Please log in to OrderMate first!"); return; }
+        document.getElementById("waModal").style.display = "flex";
+        waShowPayment();
+    };
+
+    window.waTogglePause = async function () {
+        try {
+            var r = await waApi("/pause", "POST", { paused: !waPausedState });
+            waSetButton(true, r.paused);
+        } catch (e) {
+            alert("Could not change the setting. Please try again.");
+        }
+    };
+
+    async function waGoHome() {
+        waStopPolling();
+        try {
+            var st = await waApi("/status");
+            if (st.status === "connected") { waShowConnected(st.paused); return; }
+        } catch (e) {}
+        waShowChoice();
+    }
+
+    async function waShowPayment() {
+        waBody('<p class="small">Loading\u2026</p>');
+        var d = { bank_name: "", account_number: "", account_name: "" };
+        try { d = await waApi("/payment"); }
+        catch (e) { waShowError("Could not reach the OrderMate server. (" + e.message + ")"); return; }
+        waBody(
+            '<p class="small">After a customer asks about a product, OrderMate sends these details so they can pay you.</p>' +
+            '<label for="payBank">Bank name</label>' +
+            '<input id="payBank" type="text" placeholder="e.g. GTBank" value="' + waEsc(d.bank_name) + '">' +
+            '<label for="payNum">Account number</label>' +
+            '<input id="payNum" type="tel" inputmode="numeric" placeholder="0123456789" value="' + waEsc(d.account_number) + '">' +
+            '<label for="payName">Account name</label>' +
+            '<input id="payName" type="text" placeholder="Name on the account" value="' + waEsc(d.account_name) + '">' +
+            '<button type="button" class="primary" data-wa="savepay">Save payment details</button>' +
+            '<button type="button" class="secondary" style="width:100%" data-wa="back">Back</button>'
+        );
+    }
+
+    function waShowChoice() {
+        waMode = null;
+        waBody(
+            '<p class="small">Link the WhatsApp number your customers message. You can keep using WhatsApp on your phone as normal.</p>' +
+            '<button type="button" class="primary" data-wa="qr">Scan a QR code</button>' +
+            '<button type="button" class="secondary" style="width:100%" data-wa="pair">I only have one phone: use a code</button>' +
+            '<button type="button" class="secondary" style="width:100%" data-wa="payment">\uD83C\uDFE6 Payment details</button>' +
+            '<p class="wa-note">OrderMate replies only to messages that ask about buying, like price, availability or orders.</p>'
+        );
+    }
+
+    function waShowConnected(paused) {
+        waStopPolling();
+        waSetButton(true, paused);
+        waBody(
+            '<div class="wa-ok">' + (paused ? '\u23F8\uFE0F' : '\u2705') + '</div>' +
+            '<p style="text-align:center"><strong>' + (paused ? 'Auto-replies are paused' : 'WhatsApp is connected') + '</strong></p>' +
+            '<p class="small" style="text-align:center">' +
+            (paused
+                ? 'OrderMate is not replying to anyone right now. You can chat with customers yourself.'
+                : 'OrderMate replies to customers who ask about your products.') + '</p>' +
+            '<button type="button" class="primary" data-wa="' + (paused ? 'resume' : 'pause') + '">' +
+            (paused ? 'Resume auto-replies' : 'Pause auto-replies') + '</button>' +
+            '<button type="button" class="secondary" style="width:100%" data-wa="payment">\uD83C\uDFE6 Payment details</button>' +
+            '<p class="wa-note">If you reply to a customer yourself, OrderMate stays quiet in that chat for 30 minutes so it never talks over you.</p>' +
+            '<button type="button" class="secondary" style="width:100%" data-wa="disconnect">Disconnect WhatsApp</button>'
+        );
+    }
+
+    function waShowError(msg) {
+        waStopPolling();
+        waBody(
+            '<p class="small">' + waEsc(msg) + '</p>' +
+            '<button type="button" class="primary" data-wa="back">Try again</button>'
+        );
+    }
+
+    function waRender(st) {
+        if (st.status === "connected") { waShowConnected(st.paused); return; }
+        if (waMode === "qr" && st.qr) {
+            waBody(
+                '<p class="small">Scan this with the phone that has your business WhatsApp.</p>' +
+                '<img class="wa-qr" src="' + st.qr + '" alt="WhatsApp QR code">' +
+                '<ol class="wa-steps"><li>Open WhatsApp on your phone</li><li>Go to Linked devices</li><li>Tap Link a device and scan this code</li></ol>' +
+                '<button type="button" class="secondary" style="width:100%" data-wa="back">Back</button>'
+            );
+        } else if (waMode === "pair" && st.pairingCode) {
+            waBody(
+                '<p class="small">Type this code into WhatsApp on your phone.</p>' +
+                '<div class="wa-code">' + waEsc(st.pairingCode) + '</div>' +
+                '<ol class="wa-steps"><li>Open WhatsApp on your phone</li><li>Go to Linked devices, then Link a device</li><li>Tap Link with phone number instead</li><li>Enter the code above</li></ol>' +
+                '<button type="button" class="secondary" style="width:100%" data-wa="back">Back</button>'
+            );
+        }
+    }
+
+    function waStartPolling() {
+        waStopPolling();
+        waPoll = setInterval(async function () {
+            try {
+                var st = await waApi("/status");
+                waRender(st);
+            } catch (e) { /* keep trying */ }
+        }, 2000);
+    }
+
+    async function waStart(mode, phone) {
+        waMode = mode;
+        waBody('<p class="small">Getting your connection ready\u2026</p>');
+        try {
+            await waApi("/connect", "POST", phone ? { phone: phone } : {});
+            waStartPolling();
+        } catch (e) {
+            waShowError("Could not reach the OrderMate server. Make sure it is running. (" + e.message + ")");
+        }
+    }
+
+    function waShowPhoneForm() {
+        waBody(
+            '<p class="small">Enter the WhatsApp number you want to link, with country code and no plus sign.</p>' +
+            '<label for="waPhone">WhatsApp number</label>' +
+            '<input id="waPhone" type="tel" inputmode="numeric" placeholder="2348012345678">' +
+            '<button type="button" class="primary" data-wa="getcode">Get my code</button>' +
+            '<button type="button" class="secondary" style="width:100%" data-wa="back">Back</button>'
+        );
+    }
+
+    function waClose() {
+        waStopPolling();
+        document.getElementById("waModal").style.display = "none";
+        waRefreshButton();
+    }
+
+    document.getElementById("waClose").addEventListener("click", waClose);
+    document.getElementById("waModal").addEventListener("click", function (ev) {
+        if (ev.target.id === "waModal") waClose();
+    });
+
+    document.getElementById("waBody").addEventListener("click", async function (ev) {
+        var t = ev.target.closest("[data-wa]");
+        if (!t) return;
+        var action = t.getAttribute("data-wa");
+        if (action === "qr") waStart("qr");
+        else if (action === "pair") waShowPhoneForm();
+        else if (action === "getcode") {
+            var phone = (document.getElementById("waPhone").value || "").replace(/\D/g, "");
+            if (phone.length < 8) { alert("Please enter your full number with country code."); return; }
+            waStart("pair", phone);
+        }
+        else if (action === "back") {
+            waStopPolling();
+            try { var st = await waApi("/status"); if (st.status === "connected") { waShowConnected(st.paused); return; } } catch (e) {}
+            waShowChoice();
+        }
+        else if (action === "payment") waShowPayment();
+        else if (action === "savepay") {
+            var bank = (document.getElementById("payBank").value || "").trim();
+            var num = (document.getElementById("payNum").value || "").trim();
+            var nm = (document.getElementById("payName").value || "").trim();
+            if (!bank || !num || !nm) { alert("Please fill in all three fields."); return; }
+            try {
+                await waApi("/payment", "POST", { bank_name: bank, account_number: num, account_name: nm });
+                alert("Payment details saved \u2713");
+                waGoHome();
+            } catch (e) {
+                alert("Could not save. Please try again.");
+            }
+        }
+        else if (action === "pause" || action === "resume") {
+            try {
+                var r = await waApi("/pause", "POST", { paused: action === "pause" });
+                waShowConnected(r.paused);
+            } catch (e) {
+                alert("Could not change the setting. Please try again.");
+            }
+        }
+        else if (action === "disconnect") {
+            if (!confirm("Disconnect WhatsApp? OrderMate will stop replying.")) return;
+            try { await waApi("/disconnect", "POST"); } catch (e) {}
+            waSetButton(false);
+            waShowChoice();
+        }
+    });
+
+    window.launchWhatsAppSignup = async function () {
+        if (!currentUser || !currentUser.id) {
+            alert("Please log in to OrderMate first!");
+            return;
+        }
+        document.getElementById("waModal").style.display = "flex";
+        waBody('<p class="small">Checking your connection\u2026</p>');
+        try {
+            var st = await waApi("/status");
+            if (st.status === "connected") waShowConnected(st.paused);
+            else if (st.status === "connecting" && !st.qr && !st.pairingCode) {
+                waBody('<p class="small">Reconnecting your WhatsApp\u2026</p>');
+                waStartPolling();
+            } else waShowChoice();
+        } catch (e) {
+            waShowError("Could not reach the OrderMate server. Make sure it is running. (" + e.message + ")");
+        }
+    };
+
+    // Start
+    checkUserSession();
+})();
+</script>
+</body>
+</html>
