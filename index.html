@@ -3,15 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OrderMate — WhatsApp Auto-Reply & Order Assistant for Sellers</title>
-<meta name="description" content="OrderMate answers your WhatsApp customers automatically: prices, stock, totals and your bank details. Saves every order on your dashboard. Built for sellers in Nigeria.">
+<title>WhatsApp Order Management & Auto-Reply for Nigerian Sellers | OrderMate</title>
+<meta name="description" content="Manage WhatsApp orders with OrderMate. Automatically answer product price and stock questions, calculate order totals, share your bank details and track orders from one dashboard. Built for Nigerian sellers.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="OrderMate">
 <link rel="canonical" href="https://swag-08.github.io/Ordermate.new/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="OrderMate — WhatsApp Auto-Reply & Order Assistant">
-<meta property="og:description" content="Answer price and stock questions, work out totals, send your account details and save every order — all on your own WhatsApp number.">
-<meta property="og:url" content="https://swag-08.github.io/Ordermate.new/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23087f5b'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='42' font-weight='700' text-anchor='middle' fill='white'%3EO%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#087f5b">
-<meta name="google-site-verification" content="MBKydPW7iOFp2HV8HdNi4JMHuS5PIq3hrr6aeGObGvg" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OrderMate">
+<meta property="og:locale" content="en_NG">
+<meta property="og:title" content="OrderMate | WhatsApp Order Management for Nigerian Sellers">
+<meta property="og:description" content="Automatically answer customer questions, calculate order totals and keep WhatsApp orders organised in one dashboard.">
+<meta property="og:url" content="https://swag-08.github.io/Ordermate.new/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="OrderMate | WhatsApp Order Management for Nigerian Sellers">
+<meta name="twitter:description" content="Answer customer questions, calculate totals and manage WhatsApp orders from one dashboard.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -19,6 +26,15 @@
   "name": "OrderMate",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web",
+  "inLanguage": "en-NG",
+  "audience": { "@type": "BusinessAudience", "audienceType": "Small businesses and WhatsApp sellers in Nigeria" },
+  "featureList": [
+    "WhatsApp customer auto-replies",
+    "Product price and stock answers",
+    "Multi-item order totals",
+    "Order and stock dashboard",
+    "Low-stock alerts and payment reminders"
+  ],
   "description": "A WhatsApp auto-reply and order assistant for sellers. It answers price and stock questions, works out totals, sends the seller's account details and saves orders on a dashboard.",
   "url": "https://swag-08.github.io/Ordermate.new/",
   "offers": { "@type": "Offer", "price": "2000", "priceCurrency": "NGN" }
@@ -781,6 +797,12 @@ footer {
   .btn { padding: 12px 18px; font-size: 14px; }
   .chat-card { margin: 0; }
 }
+
+/* Bundled OrderMate photo assets */
+.step-img, .strip-card img { background: var(--soft); }
+.strip-card img { width: 100%; height: 190px; object-fit: cover; }
+@media (max-width: 600px) { .strip-card img { height: 150px; } }
+
 </style>
 </head>
 <body>
@@ -869,19 +891,19 @@ To complete your order:
       </div>
       <div class="steps">
         <div class="step-card reveal reveal-delay-1">
-          <img class="step-img" src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&h=400&fit=crop&q=85" alt="Seller adding products on phone" loading="lazy">
+          <img class="step-img" src="assets/step-add-products.jpg" alt="Nigerian shop seller adding products on a laptop and phone" loading="lazy">
           <div class="step-num">1</div>
           <h3>Add your products</h3>
           <p>Enter names, prices, stock and optional photos on your OrderMate dashboard.</p>
         </div>
         <div class="step-card reveal reveal-delay-2">
-          <img class="step-img" src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=600&h=400&fit=crop&q=85" alt="Phone showing WhatsApp" loading="lazy">
+          <img class="step-img" src="assets/step-link-whatsapp.jpg" alt="Phone scanning a QR code to link WhatsApp" loading="lazy">
           <div class="step-num">2</div>
           <h3>Link your WhatsApp</h3>
           <p>Scan a QR code or enter a pairing code — the same way you link WhatsApp Web. Keep using your phone as normal.</p>
         </div>
         <div class="step-card reveal reveal-delay-3">
-          <img class="step-img" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDAgNDAwIiB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InJvb21CZyIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNlOGVmZTkiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI1NSUiIHN0b3AtY29sb3I9IiNmNGY3ZjUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjZGNlOGUyIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJ3YUhlYWRlciIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMDc1ZTU0Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzEyOGM3ZSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxmaWx0ZXIgaWQ9InNoYWRvdyIgeD0iLTE1JSIgeT0iLTEwJSIgd2lkdGg9IjEzMCUiIGhlaWdodD0iMTMwJSI+CiAgICAgIDxmZURyb3BTaGFkb3cgZHg9IjAiIGR5PSIxMCIgc3RkRGV2aWF0aW9uPSIxNCIgZmxvb2QtY29sb3I9IiMwYjJhMWUiIGZsb29kLW9wYWNpdHk9IjAuMjIiLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KCiAgPCEtLSBTb2Z0IGJyaWdodCBob21lL2Rlc2sgYmFja2dyb3VuZCAtLT4KICA8cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0idXJsKCNyb29tQmcpIi8+CiAgPGVsbGlwc2UgY3g9IjMwMCIgY3k9IjM2NSIgcng9IjIyMCIgcnk9IjI2IiBmaWxsPSJyZ2JhKDgsMTI3LDkxLDAuMDgpIi8+CiAgPCEtLSBTdWJ0bGUgZGVzayBsaW5lIC0tPgogIDxyZWN0IHg9IjAiIHk9IjMzMCIgd2lkdGg9IjYwMCIgaGVpZ2h0PSI3MCIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMC41NSIvPgogIDxsaW5lIHgxPSIwIiB5MT0iMzMwIiB4Mj0iNjAwIiB5Mj0iMzMwIiBzdHJva2U9IiNkMWUwZDgiIHN0cm9rZS13aWR0aD0iMS41Ii8+CgogIDwhLS0gU21hcnRwaG9uZSBib2R5IC0tPgogIDxnIGZpbHRlcj0idXJsKCNzaGFkb3cpIj4KICAgIDxyZWN0IHg9IjE5MCIgeT0iMjAiIHdpZHRoPSIyMjAiIGhlaWdodD0iMzYwIiByeD0iMjgiIGZpbGw9IiMxMTE4MTUiIHN0cm9rZT0iIzJkM2IzNSIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgICA8IS0tIFNjcmVlbiBhcmVhIC0tPgogICAgPHJlY3QgeD0iMjAwIiB5PSIzMiIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIzMzYiIHJ4PSIxOCIgZmlsbD0iI2VmZWFlMiIvPgogICAgPCEtLSBUb3Agc3BlYWtlciBub3RjaCAtLT4KICAgIDxyZWN0IHg9IjI3MiIgeT0iMjUiIHdpZHRoPSI1NiIgaGVpZ2h0PSI1IiByeD0iMi41IiBmaWxsPSIjMmQzYjM1Ii8+CiAgPC9nPgoKICA8IS0tIFdoYXRzQXBwIFRvcCBIZWFkZXIgLS0+CiAgPHJlY3QgeD0iMjAwIiB5PSIzMiIgd2lkdGg9IjIwMCIgaGVpZ2h0PSI1MCIgcng9IjE2IiBmaWxsPSJ1cmwoI3dhSGVhZGVyKSIvPgogIDxyZWN0IHg9IjIwMCIgeT0iNjQiIHdpZHRoPSIyMDAiIGhlaWdodD0iMTgiIGZpbGw9InVybCgjd2FIZWFkZXIpIi8+CiAgPCEtLSBCYWNrIGFycm93IC0tPgogIDxwYXRoIGQ9Ik0yMTQgNTcgTDIwOSA1MiBMMjE0IDQ3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPCEtLSBBdmF0YXIgLS0+CiAgPGNpcmNsZSBjeD0iMjM0IiBjeT0iNTciIHI9IjE0IiBmaWxsPSIjMjVEMzY2Ii8+CiAgPHRleHQgeD0iMjM0IiB5PSI2MiIgZmlsbD0iI2ZmZiIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjgwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QTwvdGV4dD4KICA8IS0tIENvbnRhY3QgTmFtZSAtLT4KICA8dGV4dCB4PSIyNTUiIHk9IjU0IiBmaWxsPSIjZmZmZmZmIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyLjUiIGZvbnQtd2VpZ2h0PSI3MDAiPkFtaW5hIChCdXllcik8L3RleHQ+CiAgPHRleHQgeD0iMjU1IiB5PSI2OCIgZmlsbD0iI2M3ZjVlNCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5LjUiPm9ubGluZSDCtyBBdXRvLXJlcGx5IE9OPC90ZXh0PgogIDwhLS0gQWN0aXZlIGdyZWVuIGRvdCAtLT4KICA8Y2lyY2xlIGN4PSIzODIiIGN5PSI1NyIgcj0iNC41IiBmaWxsPSIjMjVEMzY2Ii8+CgogIDwhLS0gQ2hhdCBtZXNzYWdlcyAtLT4KICA8IS0tIDEuIEJ1eWVyIGFza3MgYWJvdXQgYnV5aW5nIC0tPgogIDxyZWN0IHg9IjIwOSIgeT0iOTQiIHdpZHRoPSIxNDIiIGhlaWdodD0iMzgiIHJ4PSIxMCIgZmlsbD0iI2ZmZmZmZiIvPgogIDxwb2x5Z29uIHBvaW50cz0iMjA5LDk0IDIwMyw5NCAyMDksMTAyIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHRleHQgeD0iMjE4IiB5PSIxMTAiIGZpbGw9IiMxMTFiMjEiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOS44Ij5IZWxsbyEgRG8geW91IGhhdmUgdGhlPC90ZXh0PgogIDx0ZXh0IHg9IjIxOCIgeT0iMTIzIiBmaWxsPSIjMTExYjIxIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkuOCI+cGVyZnVtZSBvaWw/IEhvdyBtdWNoPzwvdGV4dD4KCiAgPCEtLSAyLiBPcmRlck1hdGUgQXV0by1SZXBseSAtLT4KICA8cmVjdCB4PSIyMzgiIHk9IjE0MCIgd2lkdGg9IjE1MyIgaGVpZ2h0PSI1OCIgcng9IjEwIiBmaWxsPSIjZDlmZGQzIi8+CiAgPHBvbHlnb24gcG9pbnRzPSIzOTEsMTQwIDM5NywxNDAgMzkxLDE0OCIgZmlsbD0iI2Q5ZmRkMyIvPgogIDx0ZXh0IHg9IjI0NyIgeT0iMTU1IiBmaWxsPSIjMGIyYTFlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkuOCIgZm9udC13ZWlnaHQ9IjcwMCI+WWVzLCBpdCdzIGluIHN0b2NrISDinIU8L3RleHQ+CiAgPHRleHQgeD0iMjQ3IiB5PSIxNjkiIGZpbGw9IiMxMTFiMjEiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOS41Ij5QZXJmdW1lIE9pbDog4oKmOCw1MDAgZWFjaC48L3RleHQ+CiAgPHRleHQgeD0iMjQ3IiB5PSIxODIiIGZpbGw9IiMxMTFiMjEiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOS41Ij5Ib3cgbWFueSBkbyB5b3Ugd2FudD88L3RleHQ+CiAgPHRleHQgeD0iMzgzIiB5PSIxOTMiIGZpbGw9IiM1M2JkZWIiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOC41IiB0ZXh0LWFuY2hvcj0iZW5kIj7inJPinJM8L3RleHQ+CgogIDwhLS0gMy4gQnV5ZXIgcmVwbGllcyBxdWFudGl0eSAtLT4KICA8cmVjdCB4PSIyMDkiIHk9IjIwNiIgd2lkdGg9IjEwOCIgaGVpZ2h0PSIyNiIgcng9IjEwIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBvbHlnb24gcG9pbnRzPSIyMDksMjA2IDIwMywyMDYgMjA5LDIxNCIgZmlsbD0iI2ZmZmZmZiIvPgogIDx0ZXh0IHg9IjIxOCIgeT0iMjIzIiBmaWxsPSIjMTExYjIxIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkuOCI+SSdsbCB0YWtlIDIgcGxlYXNlPC90ZXh0PgoKICA8IS0tIDQuIE9yZGVyTWF0ZSBzZW5kcyB0b3RhbCArIGJhbmsgZGV0YWlscyAtLT4KICA8cmVjdCB4PSIyMjgiIHk9IjI0MCIgd2lkdGg9IjE2MyIgaGVpZ2h0PSI2NiIgcng9IjEwIiBmaWxsPSIjZDlmZGQzIi8+CiAgPHBvbHlnb24gcG9pbnRzPSIzOTEsMjQwIDM5NywyNDAgMzkxLDI0OCIgZmlsbD0iI2Q5ZmRkMyIvPgogIDx0ZXh0IHg9IjIzNyIgeT0iMjU1IiBmaWxsPSIjMGIyYTFlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkuOCIgZm9udC13ZWlnaHQ9IjcwMCI+MiDDlyBQZXJmdW1lIE9pbCA9IOKCpjE3LDAwMDwvdGV4dD4KICA8dGV4dCB4PSIyMzciIHk9IjI2OSIgZmlsbD0iIzExMWIyMSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5LjIiPlBheSB0bzogR1RCYW5rIMK3IDAxMjM0NTY3ODk8L3RleHQ+CiAgPHRleHQgeD0iMjM3IiB5PSIyODIiIGZpbGw9IiMxMTFiMjEiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOS4yIj5TZW5kIHJlY2VpcHQgJmFtcDsgYWRkcmVzcyB0bzwvdGV4dD4KICA8dGV4dCB4PSIyMzciIHk9IjI5NSIgZmlsbD0iIzExMWIyMSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5LjIiPmNvbmZpcm0geW91ciBvcmRlciDwn5mPPC90ZXh0PgogIDx0ZXh0IHg9IjM4MyIgeT0iMzAxIiBmaWxsPSIjNTNiZGViIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjguNSIgdGV4dC1hbmNob3I9ImVuZCI+4pyT4pyTPC90ZXh0PgoKICA8IS0tIFdoYXRzQXBwIE1lc3NhZ2UgSW5wdXQgQmFyIC0tPgogIDxyZWN0IHg9IjIwNiIgeT0iMzIwIiB3aWR0aD0iMTU0IiBoZWlnaHQ9IjMwIiByeD0iMTUiIGZpbGw9IiNmZmZmZmYiLz4KICA8dGV4dCB4PSIyMjAiIHk9IjMzOSIgZmlsbD0iIzg2OTZhMCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5LjUiPlJlcGx5aW5nIGF1dG9tYXRpY2FsbHkuLi48L3RleHQ+CiAgPGNpcmNsZSBjeD0iMzc4IiBjeT0iMzM1IiByPSIxNSIgZmlsbD0iIzAwYTg4NCIvPgogIDwhLS0gU2VuZCBhcnJvdyBpY29uIC0tPgogIDxwYXRoIGQ9Ik0zNzMgMzM1IEwzODQgMzI5IEwzODEgMzM1IEwzODQgMzQxIFoiIGZpbGw9IiNmZmZmZmYiLz4KCiAgPCEtLSBTbWFsbCBmbG9hdGluZyBwaWxsIGJhZGdlIG9uIGxlZnQgLS0+CiAgPHJlY3QgeD0iMzQiIHk9IjE2MCIgd2lkdGg9IjEzNiIgaGVpZ2h0PSI1MCIgcng9IjEyIiBmaWxsPSIjMDg3ZjViIi8+CiAgPHRleHQgeD0iMTAyIiB5PSIxODIiIGZpbGw9IiNmZmZmZmYiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEuNSIgZm9udC13ZWlnaHQ9IjgwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SW5zdGFudCBSZXBseTwvdGV4dD4KICA8dGV4dCB4PSIxMDIiIHk9IjE5OCIgZmlsbD0iI2QxZmFlNSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5LjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlByaWNlcyAmYW1wOyB0b3RhbHMgc2VudDwvdGV4dD4KCiAgPCEtLSBTbWFsbCBmbG9hdGluZyBwaWxsIGJhZGdlIG9uIHJpZ2h0IC0tPgogIDxyZWN0IHg9IjQzMCIgeT0iMjIwIiB3aWR0aD0iMTM2IiBoZWlnaHQ9IjUwIiByeD0iMTIiIGZpbGw9IiMwYjJhMWUiLz4KICA8dGV4dCB4PSI0OTgiIHk9IjI0MiIgZmlsbD0iIzI1RDM2NiIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iODAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5PcmRlciBTYXZlZDwvdGV4dD4KICA8dGV4dCB4PSI0OTgiIHk9IjI1OCIgZmlsbD0iI2U2ZjdmMCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5LjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkF1dG8tYWRkZWQgdG8gZGFzaGJvYXJkPC90ZXh0Pgo8L3N2Zz4=" alt="Customer ordering on phone" loading="lazy">
+          <img class="step-img" src="assets/step-order-dashboard.jpg" alt="Seller viewing orders and stock on a laptop dashboard" loading="lazy">
           <div class="step-num">3</div>
           <h3>Let it reply & take orders</h3>
           <p>Customers ask about products. OrderMate answers, collects payment details and saves the order for you.</p>
@@ -1018,20 +1040,20 @@ To complete your order:
       </div>
       <div class="img-strip reveal">
         <div class="strip-card">
-          <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600&h=450&fit=crop&q=85" alt="Aesthetic perfume bottles" loading="lazy">
+          <img src="assets/category-perfumes.jpg" alt="Perfume bottles and beauty products" loading="lazy">
           <div class="strip-label">Perfumes &amp; Beauty</div>
         </div>
         <div class="strip-card">
-          <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&h=450&fit=crop&q=85" alt="Grocery shelves with fruit and foodstuffs" loading="lazy">
+          <img src="assets/category-provisions.jpg" alt="Foodstuff and provisions including grains, vegetables and pantry goods" loading="lazy">
           <div class="strip-label">Foodstuff &amp; Provisions</div>
         </div>
         <div class="strip-card">
-          <img src="https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=600&h=450&fit=crop&q=85" alt="Laptop, phone, AirPods and gadgets" loading="lazy">
+          <img src="assets/category-gadgets.jpg" alt="Smartphones, headphones, smartwatch and electronics" loading="lazy">
           <div class="strip-label">Gadgets &amp; Electronics</div>
         </div>
         <div class="strip-card">
-          <img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=600&h=450&fit=crop&q=85" alt="Male and female fashion clothes" loading="lazy">
-          <div class="strip-label">Fashion (Men &amp; Women)</div>
+          <img src="assets/category-fashion.jpg" alt="Fashion models representing men's, women's and unisex clothing" loading="lazy">
+          <div class="strip-label">Fashion (Unisex, Men &amp; Women)</div>
         </div>
       </div>
     </div>
